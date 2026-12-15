@@ -1,406 +1,237 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linear Footage Calculator</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 24px;
-  background: #f5f6f8;
-  color: #243247;
-  font: 16px/1.5 system-ui, sans-serif;
-}
-
-main {
-  max-width: 950px;
-  margin: auto;
-  padding: 30px;
-  background: #fff;
-  border: 1px solid #dce1e8;
-  border-radius: 16px;
-}
-
-.tag {
-  color: #915035;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-h1 {
-  margin: 8px 0;
-  font-size: 29px;
-  line-height: 1.2;
-}
-
-.intro {
-  margin: 0 0 22px;
-  color: #586576;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 20px;
-  align-items: start;
-}
-
-.table-wrap {
-  min-width: 0;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  padding: 9px 8px;
-  border-bottom: 1px solid #dce1e8;
-  color: #586576;
-  font-size: 12px;
-  font-weight: 650;
-  text-align: left;
-}
-
-td {
-  padding: 7px 8px;
-  border-bottom: 1px solid #e8ebef;
-  vertical-align: middle;
-}
-
-tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.type-cell {
-  min-width: 180px;
-}
-
-.type-name {
-  display: block;
-  font-weight: 650;
-}
-
-.measurement {
-  display: block;
-  color: #657183;
-  font-size: 12px;
-}
-
-.quantity-cell {
-  width: 100px;
-}
-
-input[type="number"] {
-  width: 82px;
-  padding: 8px 9px;
-  border: 1px solid #aab5c4;
-  border-radius: 7px;
-  background: #fff;
-  color: #243247;
-  font: inherit;
-}
-
-input[type="number"]:focus {
-  outline: 3px solid #bed7f5;
-  outline-offset: 2px;
-}
-
-.subtotal {
-  width: 100px;
-  color: #243247;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.dashboard {
-  padding: 16px;
-  border-radius: 10px;
-  background: #f8f8fa;
-}
-
-.dashboard-title {
-  margin: 0 0 12px;
-  color: #586576;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.total-card {
-  margin-top: 10px;
-  padding: 15px 13px;
-  border-top: 3px solid #377579;
-  border-radius: 8px;
-  background: #f0f5f6;
-}
-
-.total-label {
-  margin: 0;
-  color: #486269;
-  font-size: 13px;
-}
-
-.total-value {
-  display: block;
-  margin-top: 4px;
-  color: #243247;
-  font-size: clamp(23px, 3vw, 29px);
-  font-weight: 750;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.total-caption {
-  margin: 4px 0 0;
-  color: #657183;
-  font-size: 12px;
-}
-
-.note {
-  margin: 18px 0 0;
-  padding: 13px 15px;
-  border-radius: 8px;
-  background: #f8f8fa;
-  color: #586576;
-  font-size: 13px;
-}
-
-@media (max-width: 700px) {
-  body {
-    padding: 12px;
-  }
-
-  main {
-    padding: 22px 16px;
-  }
-
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard {
-    order: -1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    align-items: stretch;
-  }
-
-  .dashboard-title {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
-
-  .total-card {
-    margin-top: 4px;
-  }
-}
-
-@media (max-width: 430px) {
-  th,
-  td {
-    padding: 7px 5px;
-  }
-
-  .type-cell {
-    min-width: 155px;
-  }
-
-  .quantity-cell {
-    width: 75px;
-  }
-
-  input[type="number"] {
-    width: 66px;
-    padding: 7px 6px;
-  }
-
-  .subtotal {
-    width: 80px;
-  }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear Footage Calculator</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-<main>
-  <div class="tag">Digital Repository Service</div>
-  <h1>Estimate your linear footage</h1>
-  <p class="intro">
-    Enter the quantity of each container to estimate the total linear footage.
-  </p>
+  <main class="calculator">
+    <div class="tag">Schlesinger Library</div>
+    <h1>Estimate your linear footage</h1>
+    <p class="intro">
+      Enter the quantity of each container to estimate the total linear footage.
+    </p>
 
-  <div class="layout">
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Container type</th>
-            <th scope="col">Quantity</th>
-            <th scope="col">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-feet="0.42">
-            <td class="type-cell">
-              <span class="type-name">File box</span>
-              <span class="measurement">0.42 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of file boxes">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="0.21">
-            <td class="type-cell">
-              <span class="type-name">Half file box</span>
-              <span class="measurement">0.21 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of half file boxes">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="0.96">
-            <td class="type-cell">
-              <span class="type-name">Folio box</span>
-              <span class="measurement">0.96 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of folio boxes">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="1.38">
-            <td class="type-cell">
-              <span class="type-name">Folio+ box</span>
-              <span class="measurement">1.38 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of folio plus boxes">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="1.71">
-            <td class="type-cell">
-              <span class="type-name">Oversize box</span>
-              <span class="measurement">1.71 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of oversize boxes">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="0.42">
-            <td class="type-cell">
-              <span class="type-name">Card box for 3 × 5 cards</span>
-              <span class="measurement">0.42 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of card boxes for 3 by 5 cards">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="0.50">
-            <td class="type-cell">
-              <span class="type-name">Card box for 4 × 6 cards</span>
-              <span class="measurement">0.50 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of card boxes for 4 by 6 cards">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-          <tr data-feet="0.67">
-            <td class="type-cell">
-              <span class="type-name">Card box for 5 × 8 cards</span>
-              <span class="measurement">0.67 linear feet each</span>
-            </td>
-            <td class="quantity-cell">
-              <input type="number" min="0" step="1" value="0"
-                     aria-label="Quantity of card boxes for 5 by 8 cards">
-            </td>
-            <td class="subtotal"><output>0.00 ft</output></td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="layout">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Container type</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-feet="0.42">
+              <td class="type-cell">
+                <span class="type-name">File box</span>
+                <span class="measurement">0.42 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of file boxes">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="0.21">
+              <td class="type-cell">
+                <span class="type-name">Half file box</span>
+                <span class="measurement">0.21 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of half file boxes">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="0.96">
+              <td class="type-cell">
+                <span class="type-name">Folio box</span>
+                <span class="measurement">0.96 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of folio boxes">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="1.38">
+              <td class="type-cell">
+                <span class="type-name">Folio+ box</span>
+                <span class="measurement">1.38 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of folio plus boxes">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="1.71">
+              <td class="type-cell">
+                <span class="type-name">Oversize box</span>
+                <span class="measurement">1.71 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of oversize boxes">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="0.42">
+              <td class="type-cell">
+                <span class="type-name">Card box for 3 × 5 cards</span>
+                <span class="measurement">0.42 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of card boxes for 3 by 5 cards">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="0.50">
+              <td class="type-cell">
+                <span class="type-name">Card box for 4 × 6 cards</span>
+                <span class="measurement">0.50 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of card boxes for 4 by 6 cards">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+            <tr data-feet="0.67">
+              <td class="type-cell">
+                <span class="type-name">Card box for 5 × 8 cards</span>
+                <span class="measurement">0.67 linear feet each</span>
+              </td>
+              <td class="quantity-cell">
+                <input type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of card boxes for 5 by 8 cards">
+              </td>
+              <td class="subtotal"><output>0.00 ft</output></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="dashboard" aria-live="polite" aria-atomic="true">
+        <p class="dashboard-title">Your estimate</p>
+
+        <div class="total-card">
+          <p class="total-label">Total linear footage</p>
+          <output class="total-value" id="footageTotal">0.00 ft</output>
+          <p class="total-caption">Estimated shelf space</p>
+        </div>
+
+        <div class="total-card">
+          <p class="total-label">Total containers</p>
+          <output class="total-value" id="containerTotal">0</output>
+          <p class="total-caption">Across all container types</p>
+        </div>
+
+        <button type="button" class="export-button" id="exportCsv">
+          Download CSV
+        </button>
+      </aside>
     </div>
 
-    <aside class="dashboard" aria-live="polite" aria-atomic="true">
-      <p class="dashboard-title">Your estimate</p>
+    <p class="note">
+      <strong>Planning estimate.</strong> Measurements are fixed. Enter a
+      whole-number quantity for each container; subtotals and totals update
+      automatically.
+    </p>
+  </main>
 
-      <div class="total-card">
-        <p class="total-label">Total linear footage</p>
-        <output class="total-value" id="footageTotal">0.00 ft</output>
-        <p class="total-caption">Estimated shelf space</p>
-      </div>
+  <script>
+    const rows = document.querySelectorAll("tbody tr");
 
-      <div class="total-card">
-        <p class="total-label">Total containers</p>
-        <output class="total-value" id="containerTotal">0</output>
-        <p class="total-caption">Across all container types</p>
-      </div>
-    </aside>
-  </div>
+    function getQuantity(row) {
+      const input = row.querySelector('input[type="number"]');
+      return Math.max(0, Number.parseInt(input.value, 10) || 0);
+    }
 
-  <p class="note">
-    <strong>Planning estimate.</strong> Measurements are fixed. Enter a
-    whole-number quantity for each container; subtotals and totals update
-    automatically.
-  </p>
-</main>
+    function calculate() {
+      let totalContainers = 0;
+      let totalFeet = 0;
 
-<script>
-const rows = document.querySelectorAll("tbody tr");
+      rows.forEach((row) => {
+        const quantity = getQuantity(row);
+        const feetEach = Number(row.dataset.feet);
+        const subtotal = quantity * feetEach;
 
-function calculate() {
-  let totalContainers = 0;
-  let totalFeet = 0;
+        row.querySelector(".subtotal output").textContent =
+          `${subtotal.toFixed(2)} ft`;
 
-  rows.forEach((row) => {
-    const input = row.querySelector('input[type="number"]');
-    const quantity = Math.max(0, Number.parseInt(input.value, 10) || 0);
-    const feetEach = Number(row.dataset.feet);
-    const subtotal = quantity * feetEach;
+        totalContainers += quantity;
+        totalFeet += subtotal;
+      });
 
-    row.querySelector(".subtotal output").textContent =
-      `${subtotal.toFixed(2)} ft`;
+      document.getElementById("containerTotal").textContent =
+        totalContainers.toLocaleString();
 
-    totalContainers += quantity;
-    totalFeet += subtotal;
-  });
+      document.getElementById("footageTotal").textContent =
+        `${totalFeet.toFixed(2)} ft`;
+    }
 
-  document.getElementById("containerTotal").textContent =
-    totalContainers.toLocaleString();
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.addEventListener("input", calculate);
+    });
 
-  document.getElementById("footageTotal").textContent =
-    `${totalFeet.toFixed(2)} ft`;
-}
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const csvCell = (value) =>
+        `"${String(value).replaceAll('"', '""')}"`;
 
-document.querySelectorAll('input[type="number"]').forEach((input) => {
-  input.addEventListener("input", calculate);
-});
+      const csvRows = [
+        ["Container type", "Linear feet each", "Quantity", "Subtotal (linear feet)"]
+      ];
 
-calculate();
-</script>
+      let totalContainers = 0;
+      let totalFeet = 0;
+
+      rows.forEach((row) => {
+        const name = row.querySelector(".type-name").textContent.trim();
+        const feetEach = Number(row.dataset.feet);
+        const quantity = getQuantity(row);
+        const subtotal = feetEach * quantity;
+
+        totalContainers += quantity;
+        totalFeet += subtotal;
+
+        csvRows.push([
+          name,
+          feetEach.toFixed(2),
+          quantity,
+          subtotal.toFixed(2)
+        ]);
+      });
+
+      csvRows.push([]);
+      csvRows.push(["TOTAL", "", totalContainers, totalFeet.toFixed(2)]);
+
+      const csv = "\uFEFF" + csvRows
+        .map((row) => row.map(csvCell).join(","))
+        .join("\r\n");
+
+      const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = "linear-footage-estimate.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    });
+
+    calculate();
+  </script>
 </body>
 </html>
