@@ -169,11 +169,30 @@
   </main>
 
   <script>
-  const rows = document.querySelectorAll("tbody tr");
+  const tbody = document.querySelector("tbody");
 
   function getQuantity(row) {
-    const input = row.querySelector('input[type="number"]');
+    const input = row.querySelector(".quantity-input");
     return Math.max(0, Number.parseInt(input.value, 10) || 0);
+  }
+
+  function getWidthInches(row) {
+    if (row.dataset.custom === "true") {
+      const value = Number(row.querySelector(".custom-width").value);
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    }
+
+    return Number(row.dataset.inches) || 0;
+  }
+
+  function getContainerName(row) {
+    const nameInput = row.querySelector(".custom-name");
+
+    if (nameInput) {
+      return nameInput.value.trim() || "Custom enclosure";
+    }
+
+    return row.querySelector(".type-name").textContent.trim();
   }
 
   function formatInches(value) {
@@ -182,24 +201,20 @@
     });
   }
 
-  function feetFromInches(inches) {
-    return inches / 12;
-  }
-
   function calculate() {
+    const rows = tbody.querySelectorAll("tr");
     let totalContainers = 0;
     let totalInches = 0;
 
     rows.forEach((row) => {
       const quantity = getQuantity(row);
-      const inchesEach = Number(row.dataset.inches);
+      const inchesEach = getWidthInches(row);
       const subtotalInches = quantity * inchesEach;
-      const subtotalFeet = feetFromInches(subtotalInches);
+      const subtotalFeet = subtotalInches / 12;
 
       row.querySelector(".subtotal-inches output").textContent =
         formatInches(subtotalInches);
 
-      // The subtotal is calculated from inches, not the rounded feet estimate.
       row.querySelector(".subtotal-feet output").textContent =
         subtotalFeet.toFixed(2);
 
@@ -213,23 +228,53 @@
     document.getElementById("inchesTotal").textContent =
       `${formatInches(totalInches)} in`;
 
-    // Convert only after adding all container widths in inches.
     document.getElementById("footageTotal").textContent =
-      `${feetFromInches(totalInches).toFixed(2)} ft`;
+      `${(totalInches / 12).toFixed(2)} ft`;
   }
 
-  document.querySelectorAll('input[type="number"]').forEach((input) => {
-    input.addEventListener("input", calculate);
+  document.getElementById("addEnclosure").addEventListener("click", () => {
+    const row = document.createElement("tr");
+    row.dataset.custom = "true";
+
+    row.innerHTML = `
+      <td class="type-cell">
+        <div class="custom-fields">
+          <label class="custom-field-label">
+            Enclosure name
+            <input class="custom-input custom-name" type="text"
+              placeholder="e.g., Custom box">
+          </label>
+          <label class="custom-field-label">
+            Width (inches)
+            <input class="custom-input custom-width" type="number"
+              min="0" step="any" value="">
+          </label>
+        </div>
+      </td>
+      <td class="quantity-cell">
+        <input class="quantity-input" type="number" min="0" step="1"
+          value="0" aria-label="Quantity of custom enclosure">
+      </td>
+      <td class="subtotal subtotal-inches"><output>0</output></td>
+      <td class="subtotal subtotal-feet"><output>0.00</output></td>
+    `;
+
+    tbody.appendChild(row);
+    calculate();
+    row.querySelector(".custom-name").focus();
   });
 
+  // Respond to edits in both the original rows and newly added rows.
+  tbody.addEventListener("input", calculate);
+
   document.getElementById("exportCsv").addEventListener("click", () => {
+    const rows = tbody.querySelectorAll("tr");
     const csvCell = (value) =>
       `"${String(value).replaceAll('"', '""')}"`;
 
     const csvRows = [[
       "Container type",
       "Width (inches)",
-      "Linear feet each (calculated from inches)",
       "Quantity",
       "Subtotal (inches)",
       "Subtotal (linear feet)"
@@ -239,8 +284,8 @@
     let totalInches = 0;
 
     rows.forEach((row) => {
-      const name = row.querySelector(".type-name").textContent.trim();
-      const inchesEach = Number(row.dataset.inches);
+      const name = getContainerName(row);
+      const inchesEach = getWidthInches(row);
       const quantity = getQuantity(row);
       const subtotalInches = quantity * inchesEach;
 
@@ -250,10 +295,9 @@
       csvRows.push([
         name,
         inchesEach,
-        feetFromInches(inchesEach).toFixed(6),
         quantity,
         formatInches(subtotalInches),
-        feetFromInches(subtotalInches).toFixed(6)
+        (subtotalInches / 12).toFixed(6)
       ]);
     });
 
@@ -261,10 +305,9 @@
     csvRows.push([
       "TOTAL",
       "",
-      "",
       totalContainers,
       formatInches(totalInches),
-      feetFromInches(totalInches).toFixed(6)
+      (totalInches / 12).toFixed(6)
     ]);
 
     const csv = "\uFEFF" + csvRows
@@ -285,6 +328,10 @@
 
     setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
   });
+
+  // Ensure original quantity inputs use the selector expected by the script.
+  document.querySelectorAll("tbody tr:not([data-custom]) input[type='number']")
+    .forEach((input) => input.classList.add("quantity-input"));
 
   calculate();
 </script>
