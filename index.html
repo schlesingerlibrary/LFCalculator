@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear Footage Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 850px;
+      margin: 24px auto;
+      padding: 0 16px;
+      color: #222;
+    }
+    h1 { font-size: 1.6rem; }
+    p { line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid #ddd; text-align: left; }
+    input { box-sizing: border-box; max-width: 120px; width: 100%; padding: 7px; }
+    .name { min-width: 180px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    .total { font-size: 1.25rem; font-weight: bold; margin: 20px 0; }
+    @media (max-width: 600px) {
+      body { padding: 0 8px; }
+      th, td { padding: 7px 3px; font-size: 0.9rem; }
+      .name { min-width: 130px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Linear Footage Calculator</h1>
+  <p>
+    Enter the number of boxes and the width each box occupies on the shelf.
+    The calculator converts inches to linear feet.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Box type</th>
+        <th>Number of boxes</th>
+        <th>Shelf width (inches)</th>
+        <th>Linear feet</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <button type="button" id="add">Add a box type</button>
+  <div class="total">Total linear feet: <span id="total">0.00</span></div>
+
+  <script>
+    const boxTypes = [
+      ["Full Hollinger", 5],
+      ["Half Hollinger", 2.5],
+      ["Paige Cartons (filed legal)", ""],
+      ["11 × 14 boxes", ""],
+      ["11 × 17 boxes", ""],
+      ["14 × 18 boxes", ""],
+      ["16 × 20 boxes", ""],
+      ["20 × 24 boxes", ""],
+      ["22 × 28 boxes", ""],
+      ["Custom / other oversize boxes", ""],
+      ["Paige Cartons (filed letter; older measure)", ""],
+      ["Oversize, 1-inch high (older measure)", ""],
+      ["Oversize, 3-inch high (older measure)", ""]
+    ];
+
+    const tbody = document.getElementById("rows");
+
+    function addRow(label = "", width = "") {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><input class="name" aria-label="Box type" value="${label}"></td>
+        <td><input class="count" aria-label="Number of boxes" type="number" min="0" step="any"></td>
+        <td><input class="width" aria-label="Shelf width in inches" type="number" min="0" step="any" value="${width}"></td>
+        <td class="feet">0.00</td>`;
+      tbody.appendChild(row);
+      row.querySelectorAll("input").forEach(input =>
+        input.addEventListener("input", calculate)
+      );
+      calculate();
+    }
+
+    function calculate() {
+      let total = 0;
+      [...tbody.rows].forEach(row => {
+        const count = Number(row.querySelector(".count").value) || 0;
+        const width = Number(row.querySelector(".width").value) || 0;
+        const feet = count * width / 12;
+        row.querySelector(".feet").textContent = feet.toFixed(2);
+        total += feet;
+      });
+      document.getElementById("total").textContent = total.toFixed(2);
+    }
+
+    boxTypes.forEach(([label, width]) => addRow(label, width));
+
+    document.getElementById("add").addEventListener("click", () => {
+      addRow("Custom box", "");
+    });
+  </script>
+</body>
+</html>
