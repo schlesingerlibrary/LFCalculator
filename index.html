@@ -178,127 +178,124 @@
   </main>
 
   <script>
-    const rows = document.querySelectorAll("tbody tr");
+  const rows = document.querySelectorAll("tbody tr");
 
-    function getQuantity(row) {
-      const input = row.querySelector('input[type="number"]');
-      return Math.max(0, Number.parseInt(input.value, 10) || 0);
-    }
+  function getQuantity(row) {
+    const input = row.querySelector('input[type="number"]');
+    return Math.max(0, Number.parseInt(input.value, 10) || 0);
+  }
 
-    function formatInches(value) {
-      return Number(value.toFixed(2)).toLocaleString("en-US", {
-        maximumFractionDigits: 2
-      });
-    }
+  function formatInches(value) {
+    return Number(value.toFixed(2)).toLocaleString("en-US", {
+      maximumFractionDigits: 2
+    });
+  }
 
-    function calculate() {
-      let totalContainers = 0;
-      let totalInches = 0;
-      let totalFeet = 0;
+  function feetFromInches(inches) {
+    return inches / 12;
+  }
 
-      rows.forEach((row) => {
-        const quantity = getQuantity(row);
-        const inchesEach = Number(row.dataset.inches);
-        const feetEach = Number(row.dataset.feet);
-        const subtotalInches = quantity * inchesEach;
-        const subtotalFeet = quantity * feetEach;
+  function calculate() {
+    let totalContainers = 0;
+    let totalInches = 0;
 
-        row.querySelector(".subtotal-inches output").textContent =
-          formatInches(subtotalInches);
+    rows.forEach((row) => {
+      const quantity = getQuantity(row);
+      const inchesEach = Number(row.dataset.inches);
+      const subtotalInches = quantity * inchesEach;
+      const subtotalFeet = feetFromInches(subtotalInches);
 
-        row.querySelector(".subtotal-feet output").textContent =
-          subtotalFeet.toFixed(2);
+      row.querySelector(".subtotal-inches output").textContent =
+        formatInches(subtotalInches);
 
-        totalContainers += quantity;
-        totalInches += subtotalInches;
-        totalFeet += subtotalFeet;
-      });
+      // The subtotal is calculated from inches, not the rounded feet estimate.
+      row.querySelector(".subtotal-feet output").textContent =
+        subtotalFeet.toFixed(2);
 
-      document.getElementById("containerTotal").textContent =
-        totalContainers.toLocaleString();
-
-      document.getElementById("inchesTotal").textContent =
-        `${formatInches(totalInches)} in`;
-
-      document.getElementById("footageTotal").textContent =
-        `${totalFeet.toFixed(2)} ft`;
-    }
-
-    document.querySelectorAll('input[type="number"]').forEach((input) => {
-      input.addEventListener("input", calculate);
+      totalContainers += quantity;
+      totalInches += subtotalInches;
     });
 
-    document.getElementById("exportCsv").addEventListener("click", () => {
-      const csvCell = (value) =>
-        `"${String(value).replaceAll('"', '""')}"`;
+    document.getElementById("containerTotal").textContent =
+      totalContainers.toLocaleString();
 
-      const csvRows = [
-        [
-          "Container type",
-          "Width (inches)",
-          "Linear feet each",
-          "Quantity",
-          "Subtotal (inches)",
-          "Subtotal (linear feet)"
-        ]
-      ];
+    document.getElementById("inchesTotal").textContent =
+      `${formatInches(totalInches)} in`;
 
-      let totalContainers = 0;
-      let totalInches = 0;
-      let totalFeet = 0;
+    // Convert only after adding all container widths in inches.
+    document.getElementById("footageTotal").textContent =
+      `${feetFromInches(totalInches).toFixed(2)} ft`;
+  }
 
-      rows.forEach((row) => {
-        const name = row.querySelector(".type-name").textContent.trim();
-        const inchesEach = Number(row.dataset.inches);
-        const feetEach = Number(row.dataset.feet);
-        const quantity = getQuantity(row);
-        const subtotalInches = quantity * inchesEach;
-        const subtotalFeet = quantity * feetEach;
+  document.querySelectorAll('input[type="number"]').forEach((input) => {
+    input.addEventListener("input", calculate);
+  });
 
-        totalContainers += quantity;
-        totalInches += subtotalInches;
-        totalFeet += subtotalFeet;
+  document.getElementById("exportCsv").addEventListener("click", () => {
+    const csvCell = (value) =>
+      `"${String(value).replaceAll('"', '""')}"`;
 
-        csvRows.push([
-          name,
-          inchesEach,
-          feetEach.toFixed(2),
-          quantity,
-          formatInches(subtotalInches),
-          subtotalFeet.toFixed(2)
-        ]);
-      });
+    const csvRows = [[
+      "Container type",
+      "Width (inches)",
+      "Linear feet each (calculated from inches)",
+      "Quantity",
+      "Subtotal (inches)",
+      "Subtotal (linear feet)"
+    ]];
 
-      csvRows.push([]);
+    let totalContainers = 0;
+    let totalInches = 0;
+
+    rows.forEach((row) => {
+      const name = row.querySelector(".type-name").textContent.trim();
+      const inchesEach = Number(row.dataset.inches);
+      const quantity = getQuantity(row);
+      const subtotalInches = quantity * inchesEach;
+
+      totalContainers += quantity;
+      totalInches += subtotalInches;
+
       csvRows.push([
-        "TOTAL",
-        "",
-        "",
-        totalContainers,
-        formatInches(totalInches),
-        totalFeet.toFixed(2)
+        name,
+        inchesEach,
+        feetFromInches(inchesEach).toFixed(6),
+        quantity,
+        formatInches(subtotalInches),
+        feetFromInches(subtotalInches).toFixed(6)
       ]);
-
-      const csv = "\uFEFF" + csvRows
-        .map((row) => row.map(csvCell).join(","))
-        .join("\r\n");
-
-      const blob = new Blob([csv], {
-        type: "text/csv;charset=utf-8;"
-      });
-      const downloadUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = downloadUrl;
-      link.download = "linear-footage-estimate.csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
     });
 
-    calculate();
-  </script>
+    csvRows.push([]);
+    csvRows.push([
+      "TOTAL",
+      "",
+      "",
+      totalContainers,
+      formatInches(totalInches),
+      feetFromInches(totalInches).toFixed(6)
+    ]);
+
+    const csv = "\uFEFF" + csvRows
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = downloadUrl;
+    link.download = "linear-footage-estimate.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  });
+
+  calculate();
+</script>
 </body>
 </html>
