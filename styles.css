@@ -1,0 +1,251 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f5f6f8;
+  color: #243247;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.calculator {
+  max-width: 950px;
+  margin: auto;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #dce1e8;
+  border-radius: 16px;
+}
+
+.tag {
+  color: #915035;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 29px;
+  line-height: 1.2;
+}
+
+.intro {
+  margin: 0 0 22px;
+  color: #586576;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 20px;
+  align-items: start;
+}
+
+.table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 9px 8px;
+  border-bottom: 1px solid #dce1e8;
+  color: #586576;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+}
+
+td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e8ebef;
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.type-cell {
+  min-width: 180px;
+}
+
+.type-name {
+  display: block;
+  font-weight: 650;
+}
+
+.measurement {
+  display: block;
+  color: #657183;
+  font-size: 12px;
+}
+
+.quantity-cell {
+  width: 100px;
+}
+
+input[type="number"] {
+  width: 82px;
+  padding: 8px 9px;
+  border: 1px solid #aab5c4;
+  border-radius: 7px;
+  background: #fff;
+  color: #243247;
+  font: inherit;
+}
+
+input[type="number"]:focus {
+  outline: 3px solid #bed7f5;
+  outline-offset: 2px;
+}
+
+.subtotal {
+  width: 100px;
+  color: #243247;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dashboard {
+  padding: 16px;
+  border-radius: 10px;
+  background: #f8f8fa;
+}
+
+.dashboard-title {
+  margin: 0 0 12px;
+  color: #586576;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.total-card {
+  margin-top: 10px;
+  padding: 15px 13px;
+  border-top: 3px solid #377579;
+  border-radius: 8px;
+  background: #f0f5f6;
+}
+
+.total-label {
+  margin: 0;
+  color: #486269;
+  font-size: 13px;
+}
+
+.total-value {
+  display: block;
+  margin-top: 4px;
+  color: #243247;
+  font-size: clamp(23px, 3vw, 29px);
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.total-caption {
+  margin: 4px 0 0;
+  color: #657183;
+  font-size: 12px;
+}
+
+.export-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #377579;
+  border-radius: 7px;
+  background: #fff;
+  color: #243247;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.export-button:hover {
+  background: #f0f5f6;
+}
+
+.export-button:focus {
+  outline: 3px solid #bed7f5;
+  outline-offset: 2px;
+}
+
+.note {
+  margin: 18px 0 0;
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: #f8f8fa;
+  color: #586576;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 12px;
+  }
+
+  .calculator {
+    padding: 22px 16px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard {
+    order: -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .dashboard-title {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .total-card {
+    margin-top: 4px;
+  }
+
+  .export-button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 430px) {
+  th,
+  td {
+    padding: 7px 5px;
+  }
+
+  .type-cell {
+    min-width: 155px;
+  }
+
+  .quantity-cell {
+    width: 75px;
+  }
+
+  input[type="number"] {
+    width: 66px;
+    padding: 7px 6px;
+  }
+
+  .subtotal {
+    width: 80px;
+  }
+}
