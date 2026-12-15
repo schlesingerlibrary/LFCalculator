@@ -89,6 +89,12 @@ tbody tr:last-child td {
   font-size: 12px;
 }
 
+.inches-cell {
+  width: 95px;
+  color: #586576;
+  white-space: nowrap;
+}
+
 .quantity-cell {
   width: 100px;
 }
@@ -234,6 +240,10 @@ input[type="number"]:focus {
 
   .type-cell {
     min-width: 155px;
+  }
+
+  .inches-cell {
+    width: 75px;
   }
 
   .quantity-cell {
