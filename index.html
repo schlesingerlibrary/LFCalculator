@@ -9,7 +9,7 @@
 
 <body>
   <main class="calculator">
-    <div class="tag">Schlesinger Library</div>
+    <div class="tag">Digital Repository Service</div>
     <h1>Estimate your linear footage</h1>
     <p class="intro">
       Enter the quantity of each container to estimate the total linear footage.
@@ -23,7 +23,8 @@
               <th scope="col">Container type</th>
               <th scope="col">Width (inches)</th>
               <th scope="col">Quantity</th>
-              <th scope="col">Subtotal</th>
+              <th scope="col">Subtotal (inches)</th>
+              <th scope="col">Subtotal (feet)</th>
             </tr>
           </thead>
 
@@ -38,7 +39,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of file boxes">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="0.21" data-inches="2.5">
@@ -51,7 +53,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of half file boxes">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="0.96" data-inches="11.5">
@@ -64,7 +67,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of folio boxes">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="1.38" data-inches="16.5">
@@ -77,7 +81,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of folio plus boxes">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="1.71" data-inches="20.5">
@@ -90,7 +95,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of oversize boxes">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="0.42" data-inches="5">
@@ -103,7 +109,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of card boxes for 3 by 5 cards">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="0.50" data-inches="6">
@@ -116,7 +123,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of card boxes for 4 by 6 cards">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
 
             <tr data-feet="0.67" data-inches="8">
@@ -129,7 +137,8 @@
                 <input type="number" min="0" step="1" value="0"
                   aria-label="Quantity of card boxes for 5 by 8 cards">
               </td>
-              <td class="subtotal"><output>0.00 ft</output></td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00 ft</output></td>
             </tr>
           </tbody>
         </table>
@@ -142,6 +151,12 @@
           <p class="total-label">Total linear footage</p>
           <output class="total-value" id="footageTotal">0.00 ft</output>
           <p class="total-caption">Estimated shelf space</p>
+        </div>
+
+        <div class="total-card">
+          <p class="total-label">Total linear inches</p>
+          <output class="total-value" id="inchesTotal">0 in</output>
+          <p class="total-caption">Combined container widths</p>
         </div>
 
         <div class="total-card">
@@ -171,24 +186,40 @@
       return Math.max(0, Number.parseInt(input.value, 10) || 0);
     }
 
+    function formatInches(value) {
+      return Number(value.toFixed(2)).toLocaleString("en-US", {
+        maximumFractionDigits: 2
+      });
+    }
+
     function calculate() {
       let totalContainers = 0;
+      let totalInches = 0;
       let totalFeet = 0;
 
       rows.forEach((row) => {
         const quantity = getQuantity(row);
+        const inchesEach = Number(row.dataset.inches);
         const feetEach = Number(row.dataset.feet);
-        const subtotal = quantity * feetEach;
+        const subtotalInches = quantity * inchesEach;
+        const subtotalFeet = quantity * feetEach;
 
-        row.querySelector(".subtotal output").textContent =
-          `${subtotal.toFixed(2)} ft`;
+        row.querySelector(".subtotal-inches output").textContent =
+          formatInches(subtotalInches);
+
+        row.querySelector(".subtotal-feet output").textContent =
+          `${subtotalFeet.toFixed(2)} ft`;
 
         totalContainers += quantity;
-        totalFeet += subtotal;
+        totalInches += subtotalInches;
+        totalFeet += subtotalFeet;
       });
 
       document.getElementById("containerTotal").textContent =
         totalContainers.toLocaleString();
+
+      document.getElementById("inchesTotal").textContent =
+        `${formatInches(totalInches)} in`;
 
       document.getElementById("footageTotal").textContent =
         `${totalFeet.toFixed(2)} ft`;
@@ -208,29 +239,34 @@
           "Width (inches)",
           "Linear feet each",
           "Quantity",
+          "Subtotal (inches)",
           "Subtotal (linear feet)"
         ]
       ];
 
       let totalContainers = 0;
+      let totalInches = 0;
       let totalFeet = 0;
 
       rows.forEach((row) => {
         const name = row.querySelector(".type-name").textContent.trim();
-        const inches = row.dataset.inches;
+        const inchesEach = Number(row.dataset.inches);
         const feetEach = Number(row.dataset.feet);
         const quantity = getQuantity(row);
-        const subtotal = feetEach * quantity;
+        const subtotalInches = quantity * inchesEach;
+        const subtotalFeet = quantity * feetEach;
 
         totalContainers += quantity;
-        totalFeet += subtotal;
+        totalInches += subtotalInches;
+        totalFeet += subtotalFeet;
 
         csvRows.push([
           name,
-          inches,
+          inchesEach,
           feetEach.toFixed(2),
           quantity,
-          subtotal.toFixed(2)
+          formatInches(subtotalInches),
+          subtotalFeet.toFixed(2)
         ]);
       });
 
@@ -240,6 +276,7 @@
         "",
         "",
         totalContainers,
+        formatInches(totalInches),
         totalFeet.toFixed(2)
       ]);
 
