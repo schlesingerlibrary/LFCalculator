@@ -388,3 +388,116 @@ input[type="number"]:focus {
     flex-direction: column;
   }
 }
+
+/* Stack the table and totals on narrower embeds */
+@media (max-width: 850px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .table-wrap {
+    order: 1;
+    width: 100%;
+  }
+
+  .dashboard {
+    order: 2;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .dashboard-title {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .total-card {
+    margin: 0;
+    padding: 10px;
+  }
+
+  .total-label {
+    font-size: 11px;
+  }
+
+  .total-value {
+    font-size: clamp(17px, 4vw, 22px);
+  }
+
+  .total-caption {
+    display: none;
+  }
+
+  .export-button {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+
+/* Compact the table and outer panel on phones */
+@media (max-width: 700px) {
+  body {
+    padding: 8px;
+  }
+
+  .calculator {
+    padding: 16px 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .intro {
+    margin-bottom: 14px;
+  }
+
+  th,
+  td {
+    padding: 5px;
+  }
+
+  .type-cell {
+    min-width: 145px;
+  }
+
+  .measurement {
+    font-size: 11px;
+  }
+
+  .quantity-cell {
+    width: 70px;
+  }
+
+  input[type="number"] {
+    width: 62px;
+    padding: 6px;
+    font-size: 14px;
+  }
+
+  .subtotal-inches,
+  .subtotal-feet {
+    min-width: 72px;
+  }
+
+  .custom-fields {
+    min-width: 130px;
+  }
+}
+
+/* Give the dashboard cards a little more room on very narrow phones */
+@media (max-width: 400px) {
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-title,
+  .export-button {
+    grid-column: 1 / -1;
+  }
+}
