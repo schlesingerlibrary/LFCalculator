@@ -219,7 +219,7 @@ input[type="number"]:focus {
   }
 
   .dashboard {
-    order: -1;
+    order: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
