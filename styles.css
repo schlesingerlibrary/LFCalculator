@@ -349,3 +349,42 @@ input[type="number"]:focus {
     flex-direction: column;
   }
 }
+
+@media (max-width: 850px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .table-wrap {
+    order: 1;
+    width: 100%;
+  }
+
+  .dashboard {
+    order: 2;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .dashboard-title,
+  .export-button {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-title {
+    margin-bottom: 0;
+  }
+
+  .total-card {
+    margin-top: 4px;
+  }
+
+  .table-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
