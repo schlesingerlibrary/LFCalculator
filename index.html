@@ -17,6 +17,12 @@
 
     <div class="layout">
       <div class="table-wrap">
+        <div class="table-actions">
+          <button type="button" class="add-button" id="addCustomEnclosure">
+            + Add custom enclosure
+          </button>
+          <span class="custom-help" id="customHelp">Up to 3 custom enclosures</span>
+        </div>
         <table>
           <thead>
             <tr>
@@ -157,6 +163,71 @@
               <td class="subtotal subtotal-inches"><output>0</output></td>
               <td class="subtotal subtotal-feet"><output>0.00</output></td>
             </tr>
+            <tr id="customEnclosure1" data-custom="true" hidden>
+              <td class="type-cell">
+                <div class="custom-fields">
+                  <label>
+                    Enclosure name
+                    <input class="custom-name" type="text" placeholder="e.g., Custom box">
+                  </label>
+                  <label>
+                    Width (inches)
+                    <input class="custom-width" type="number" min="0" step="any"
+                      placeholder="Enter width">
+                  </label>
+                </div>
+              </td>
+              <td class="quantity-cell">
+                <input class="custom-quantity" type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of custom enclosure 1">
+              </td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00</output></td>
+            </tr>
+            
+            <tr id="customEnclosure2" data-custom="true" hidden>
+              <td class="type-cell">
+                <div class="custom-fields">
+                  <label>
+                    Enclosure name
+                    <input class="custom-name" type="text" placeholder="e.g., Custom box">
+                  </label>
+                  <label>
+                    Width (inches)
+                    <input class="custom-width" type="number" min="0" step="any"
+                      placeholder="Enter width">
+                  </label>
+                </div>
+              </td>
+              <td class="quantity-cell">
+                <input class="custom-quantity" type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of custom enclosure 2">
+              </td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00</output></td>
+            </tr>
+            
+            <tr id="customEnclosure3" data-custom="true" hidden>
+              <td class="type-cell">
+                <div class="custom-fields">
+                  <label>
+                    Enclosure name
+                    <input class="custom-name" type="text" placeholder="e.g., Custom box">
+                  </label>
+                  <label>
+                    Width (inches)
+                    <input class="custom-width" type="number" min="0" step="any"
+                      placeholder="Enter width">
+                  </label>
+                </div>
+              </td>
+              <td class="quantity-cell">
+                <input class="custom-quantity" type="number" min="0" step="1" value="0"
+                  aria-label="Quantity of custom enclosure 3">
+              </td>
+              <td class="subtotal subtotal-inches"><output>0</output></td>
+              <td class="subtotal subtotal-feet"><output>0.00</output></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -195,11 +266,39 @@
   </main>
 
   <script>
-  const rows = document.querySelectorAll("tbody tr");
+  const tbody = document.querySelector("tbody");
+  const customRows = [...tbody.querySelectorAll("tr[data-custom='true']")];
+  const addCustomButton = document.getElementById("addCustomEnclosure");
+  const customHelp = document.getElementById("customHelp");
+
+  function getVisibleRows() {
+    return [...tbody.querySelectorAll("tr")].filter((row) => !row.hidden);
+  }
 
   function getQuantity(row) {
-    const input = row.querySelector('input[type="number"]');
+    const input = row.querySelector(".quantity-cell input");
     return Math.max(0, Number.parseInt(input.value, 10) || 0);
+  }
+
+  function getWidthInches(row) {
+    if (row.dataset.custom === "true") {
+      const input = row.querySelector(".custom-width");
+      const width = Number(input.value);
+      return input.value !== "" && Number.isFinite(width) && width >= 0
+        ? width
+        : 0;
+    }
+
+    return Number(row.dataset.inches) || 0;
+  }
+
+  function getContainerName(row) {
+    if (row.dataset.custom === "true") {
+      return row.querySelector(".custom-name").value.trim()
+        || "Custom enclosure";
+    }
+
+    return row.querySelector(".type-name").textContent.trim();
   }
 
   function formatInches(value) {
@@ -208,26 +307,20 @@
     });
   }
 
-  function feetFromInches(inches) {
-    return inches / 12;
-  }
-
   function calculate() {
     let totalContainers = 0;
     let totalInches = 0;
 
-    rows.forEach((row) => {
+    getVisibleRows().forEach((row) => {
       const quantity = getQuantity(row);
-      const inchesEach = Number(row.dataset.inches);
+      const inchesEach = getWidthInches(row);
       const subtotalInches = quantity * inchesEach;
-      const subtotalFeet = feetFromInches(subtotalInches);
 
       row.querySelector(".subtotal-inches output").textContent =
         formatInches(subtotalInches);
 
-      // The subtotal is calculated from inches, not the rounded feet estimate.
       row.querySelector(".subtotal-feet output").textContent =
-        subtotalFeet.toFixed(2);
+        (subtotalInches / 12).toFixed(2);
 
       totalContainers += quantity;
       totalInches += subtotalInches;
@@ -239,14 +332,35 @@
     document.getElementById("inchesTotal").textContent =
       `${formatInches(totalInches)} in`;
 
-    // Convert only after adding all container widths in inches.
     document.getElementById("footageTotal").textContent =
-      `${feetFromInches(totalInches).toFixed(2)} ft`;
+      `${(totalInches / 12).toFixed(2)} ft`;
   }
 
-  document.querySelectorAll('input[type="number"]').forEach((input) => {
-    input.addEventListener("input", calculate);
+  function updateCustomButton() {
+    const nextRow = customRows.find((row) => row.hidden);
+    const remaining = customRows.filter((row) => row.hidden).length;
+
+    addCustomButton.disabled = !nextRow;
+    addCustomButton.textContent = nextRow
+      ? "+ Add custom enclosure"
+      : "All 3 custom enclosures added";
+
+    customHelp.textContent = remaining
+      ? `${remaining} custom ${remaining === 1 ? "row" : "rows"} remaining`
+      : "Maximum of 3 custom enclosures reached";
+  }
+
+  addCustomButton.addEventListener("click", () => {
+    const nextRow = customRows.find((row) => row.hidden);
+    if (!nextRow) return;
+
+    nextRow.hidden = false;
+    updateCustomButton();
+    calculate();
+    nextRow.querySelector(".custom-name").focus();
   });
+
+  tbody.addEventListener("input", calculate);
 
   document.getElementById("exportCsv").addEventListener("click", () => {
     const csvCell = (value) =>
@@ -255,7 +369,6 @@
     const csvRows = [[
       "Container type",
       "Width (inches)",
-      "Linear feet each (calculated from inches)",
       "Quantity",
       "Subtotal (inches)",
       "Subtotal (linear feet)"
@@ -264,11 +377,11 @@
     let totalContainers = 0;
     let totalInches = 0;
 
-    rows.forEach((row) => {
-      const name = row.querySelector(".type-name").textContent.trim();
-      const inchesEach = Number(row.dataset.inches);
+    getVisibleRows().forEach((row) => {
+      const name = getContainerName(row);
+      const inchesEach = getWidthInches(row);
       const quantity = getQuantity(row);
-      const subtotalInches = quantity * inchesEach;
+      const subtotalInches = inchesEach * quantity;
 
       totalContainers += quantity;
       totalInches += subtotalInches;
@@ -276,10 +389,9 @@
       csvRows.push([
         name,
         inchesEach,
-        feetFromInches(inchesEach).toFixed(6),
         quantity,
         formatInches(subtotalInches),
-        feetFromInches(subtotalInches).toFixed(6)
+        (subtotalInches / 12).toFixed(6)
       ]);
     });
 
@@ -287,10 +399,9 @@
     csvRows.push([
       "TOTAL",
       "",
-      "",
       totalContainers,
       formatInches(totalInches),
-      feetFromInches(totalInches).toFixed(6)
+      (totalInches / 12).toFixed(6)
     ]);
 
     const csv = "\uFEFF" + csvRows
@@ -312,6 +423,7 @@
     setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
   });
 
+  updateCustomButton();
   calculate();
 </script>
 </body>
